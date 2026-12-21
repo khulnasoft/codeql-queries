@@ -1,0 +1,40 @@
+[
+  {
+    "id": "khulnasoft/go/sql-injection",
+    "name": "Go SQL query built from untrusted input",
+    "description": "A dynamically constructed SQL query receives tainted Go input",
+    "language": "go",
+    "severity": "error",
+    "precision": "high",
+    "cwe": [
+      "CWE-089"
+    ],
+    "documentation": "go/src/security/injection/SQLInjection.md",
+    "source": "go/src/security/injection/SQLInjection.ql",
+    "suites": [
+      "khulnasoft-go-all.qls",
+      "khulnasoft-go-quality.qls",
+      "khulnasoft-go-security-extended.qls",
+      "khulnasoft-go-security.qls"
+    ]
+  },
+  {
+    "id": "khulnasoft/java/sql-injection",
+    "name": "Java SQL or persistence query built from untrusted input",
+    "description": "A dynamically constructed JDBC or persistence query receives",
+    "language": "java",
+    "severity": "error",
+    "precision": "high",
+    "cwe": [
+      "CWE-089"
+    ],
+    "documentation": "java/src/security/injection/SQLInjection.md",
+    "source": "java/src/security/injection/SQLInjection.ql",
+    "suites": [
+      "khulnasoft-java-all.qls",
+      "khulnasoft-java-quality.qls",
+      "khulnasoft-java-security-extended.qls",
+      "khulnasoft-java-security.qls"
+    ]
+  }
+]

@@ -1,0 +1,3 @@
+- description: Extended KhulnaSoft Java security checks
+- queries: .
+  from: khulnasoft/java-queries

@@ -1,0 +1,37 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate repository
+        run: ./scripts/validate.sh
+
+  codeql:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [go, java]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - name: Install packs
+        run: ./scripts/install_all.sh
+      - name: Compile queries
+        run: |
+          codeql query compile ${{ matrix.language }}/src
+      - name: Run tests
+        run: |
+          codeql test run --additional-packs=${{ matrix.language }} ${{ matrix.language }}/test

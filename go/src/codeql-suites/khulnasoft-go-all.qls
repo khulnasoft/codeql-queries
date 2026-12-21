@@ -1,0 +1,3 @@
+- description: All stable KhulnaSoft Go queries
+- queries: .
+  from: khulnasoft/go-queries

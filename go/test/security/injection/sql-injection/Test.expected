@@ -1,0 +1,4 @@
+| test.go:11:11:11:15 | query | SQL injection test path. |
+| test.go:16:33:16:37 | query | SQL injection test path. |
+| test.go:21:10:21:14 | query | SQL injection test path. |
+| test.go:37:32:37:90 | ...+... | SQL injection test path. |

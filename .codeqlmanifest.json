@@ -1,0 +1,6 @@
+{
+    "provide": [
+        "**/qlpack.yml",
+        "**/codeql-extractor.yml"
+    ]
+}

@@ -1,0 +1,5 @@
+*.class
+*.db
+*.log
+codeql-dbs/
+generated/*.tmp

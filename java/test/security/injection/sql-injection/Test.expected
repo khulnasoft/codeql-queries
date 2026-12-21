@@ -1,0 +1,2 @@
+| test.java:12:51:12:53 | sql | SQL injection test path. |
+| test.java:17:33:17:79 | ... + ... | SQL injection test path. |

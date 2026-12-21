@@ -1,0 +1,5 @@
+name: khulnasoft/go-query-tests
+version: 0.0.0
+dependencies:
+  khulnasoft/go-queries: "*"
+extractor: go

@@ -1,0 +1,6 @@
+name: khulnasoft/java-query-tests
+version: 0.0.0
+dependencies:
+  khulnasoft/java-queries: "*"
+extractor: java
+tests: .

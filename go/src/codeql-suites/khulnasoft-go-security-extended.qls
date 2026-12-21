@@ -1,0 +1,3 @@
+- description: Extended KhulnaSoft Go security checks
+- queries: .
+  from: khulnasoft/go-queries

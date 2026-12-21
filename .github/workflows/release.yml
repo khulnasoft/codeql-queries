@@ -1,0 +1,36 @@
+name: Release Query Packs
+
+on:
+  push:
+    tags:
+      - "go-v*"
+      - "java-v*"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-go:
+    if: startsWith(github.ref_name, 'go-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: go
+      - run: |
+          codeql pack publish --dry-run -- go/src
+          codeql pack publish -- go/src
+
+  publish-java:
+    if: startsWith(github.ref_name, 'java-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: java
+      - run: |
+          codeql pack publish --dry-run -- java/src
+          codeql pack publish -- java/src
