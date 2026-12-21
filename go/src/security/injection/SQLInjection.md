@@ -42,8 +42,25 @@ and simple primitive/boolean values are barriers.
 
 ## Sources and sinks
 
-Sources include modeled Go remote and application input sources. Sinks include
-string values passed to modeled `database/sql` query and execution APIs.
+Sources include modeled Go remote and application input sources
+(`RemoteFlowSource`, `ActiveThreatModelSource`) plus `os.Getenv` calls.
+Environment variables are treated as untrusted by design: in deployments where
+configuration or secrets are injected through the environment, an attacker who
+influences that configuration can reach SQL sinks. If your threat model treats
+the process environment as fully trusted, remove the `EnvironmentSource` class
+in `SQLInjectionLib.qll`. Sinks include string values passed to modeled
+`database/sql` query and execution APIs.
+
+## Relationship to official CodeQL queries
+
+The upstream `go/sql-injection` query covers remote flow sources into
+`database/sql` sinks. This query intentionally extends the source model with
+`os.Getenv`, flagging SQL built from environment-provided configuration — a
+deliberate threat-model choice for deployments where environment values are
+not fully trusted. It uses an independent query ID and data-flow
+configuration so the packs can evolve separately. A differential analysis
+against the upstream query on a representative corpus is planned before the
+next stable release.
 
 ## Framework coverage
 
@@ -55,7 +72,10 @@ they are already represented as SQL query-string models.
 
 The query may miss custom database wrappers, dynamic table or identifier
 construction that is not represented by a modeled sink, and sources outside
-the configured threat model.
+the configured threat model. Because `os.Getenv` is modeled as a source,
+queries built from environment-provided configuration will be flagged even
+when the value is not attacker-controlled in a given deployment; review these
+findings against your environment trust boundary.
 
 ## False-positive considerations
 

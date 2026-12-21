@@ -1,3 +1,7 @@
-- description: Extended KhulnaSoft Go security checks
+- description: Extended Go security queries from KhulnaSoft (stable, all precision levels)
 - queries: .
   from: khulnasoft/go-queries
+- include:
+    tags contain: security
+- exclude:
+    tags contain: experimental

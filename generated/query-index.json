@@ -12,8 +12,12 @@
     "documentation": "go/src/security/injection/SQLInjection.md",
     "source": "go/src/security/injection/SQLInjection.ql",
     "suites": [
+      "go-code-scanning.qls",
+      "go-lgtm-full.qls",
+      "go-lgtm.qls",
+      "go-security-and-quality.qls",
+      "go-security-extended.qls",
       "khulnasoft-go-all.qls",
-      "khulnasoft-go-quality.qls",
       "khulnasoft-go-security-extended.qls",
       "khulnasoft-go-security.qls"
     ]
@@ -26,13 +30,18 @@
     "severity": "error",
     "precision": "high",
     "cwe": [
-      "CWE-089"
+      "CWE-089",
+      "CWE-564"
     ],
     "documentation": "java/src/security/injection/SQLInjection.md",
     "source": "java/src/security/injection/SQLInjection.ql",
     "suites": [
+      "java-code-scanning.qls",
+      "java-lgtm-full.qls",
+      "java-lgtm.qls",
+      "java-security-and-quality.qls",
+      "java-security-extended.qls",
       "khulnasoft-java-all.qls",
-      "khulnasoft-java-quality.qls",
       "khulnasoft-java-security-extended.qls",
       "khulnasoft-java-security.qls"
     ]

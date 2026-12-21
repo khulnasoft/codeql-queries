@@ -45,12 +45,31 @@ Sources include modeled servlet, Spring, and other remote application input
 supported by the CodeQL threat-model API. Sinks include modeled JDBC statement
 queries and persistence query construction APIs.
 
+## Relationship to official CodeQL queries
+
+The upstream `java/sql-injection` query uses the same `QueryInjectionSink`
+models and threat-model sources. This query currently provides detection
+parity under an independent query ID while the KhulnaSoft pack
+infrastructure is established; its value is the independently versioned,
+releasable pack and regression suite rather than additional sink coverage.
+Expanding coverage beyond upstream (for example additional persistence
+framework sources) is planned; until then this query should be considered
+equivalent to `java/sql-injection` and enabling both packs will produce
+duplicate alerts for the same paths.
+
 ## Framework coverage
 
-JDBC `Statement` and persistence APIs represented by CodeQL's
-`QueryInjectionSink` models are covered. `PreparedStatement` parameter binding
-is not modeled as a SQL-text sink. Spring and servlet sources depend on
-available CodeQL framework extraction and models.
+JDBC `Statement` execution methods and `PreparedStatement` construction with
+dynamically built SQL text are covered, as are persistence query APIs
+represented by CodeQL's `QueryInjectionSink` models (for example JPA
+`EntityManager.createQuery` when the persistence API is resolvable). Spring,
+MyBatis, and Hibernate coverage depends on the framework models shipped with
+the pinned `codeql/java-all` dependency and on those libraries being present
+on the analysis classpath; it is not yet covered by dedicated regression
+fixtures in this repository.
+
+`PreparedStatement` parameter binding through `setString` and numeric setters
+is not modeled as a SQL-text sink.
 
 ## Known limitations
 

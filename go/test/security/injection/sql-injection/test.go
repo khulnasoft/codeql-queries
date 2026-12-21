@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+	"os"
 )
 
 func direct(db *sql.DB, req *http.Request) {
@@ -35,4 +36,9 @@ func parameterized(db *sql.DB, req *http.Request) {
 
 func execAlternative(db *sql.DB, req *http.Request) {
 	db.ExecContext(req.Context(), "UPDATE users SET name = '"+req.URL.Query().Get("name")+"'")
+}
+
+func fromEnv(db *sql.DB) {
+	query := "SELECT * FROM users WHERE name = '" + os.Getenv("USER_NAME") + "'"
+	db.Query(query)
 }

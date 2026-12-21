@@ -27,8 +27,12 @@ jobs:
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-      - name: Install packs
-        run: ./scripts/install_all.sh
+      - name: Verify locked dependencies
+        run: |
+          codeql pack ci go/src
+          codeql pack ci go/test
+          codeql pack ci java/src
+          codeql pack ci java/test
       - name: Compile queries
         run: |
           codeql query compile ${{ matrix.language }}/src

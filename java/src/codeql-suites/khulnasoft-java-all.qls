@@ -1,3 +1,5 @@
 - description: All stable KhulnaSoft Java queries
 - queries: .
   from: khulnasoft/java-queries
+- exclude:
+    tags contain: experimental

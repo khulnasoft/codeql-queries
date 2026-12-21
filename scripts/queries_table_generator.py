@@ -14,6 +14,8 @@ import csv
 import io
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,18 +114,194 @@ def csv_output(rows):
     return buf.getvalue()
 
 
+def suite_files(root: Path):
+    """Yield every .qls suite shipped inside a */src/ pack."""
+    for qlpack in sorted(root.glob("*/src/qlpack.yml")):
+        suite_dir = qlpack.parent / "codeql-suites"
+        if suite_dir.is_dir():
+            yield from sorted(suite_dir.glob("*.qls"))
+
+
+def resolve_suite_with_codeql(suite: Path, root: Path):
+    """Return the set of repo-relative .ql paths a suite resolves to, or None."""
+    codeql = shutil.which("codeql")
+    if not codeql:
+        return None
+    try:
+        proc = subprocess.run(
+            [codeql, "resolve", "queries", str(suite)],
+            cwd=root, capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    queries = set()
+    for line in proc.stdout.splitlines():
+        line = line.strip()
+        if not line.endswith(".ql"):
+            continue
+        path = Path(line)
+        if not path.is_absolute():
+            path = root / path
+        try:
+            queries.add(str(path.resolve().relative_to(root.resolve())))
+        except ValueError:
+            continue
+    return queries
+
+
+def _scalar(value):
+    value = value.strip()
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1].strip()
+        return [v.strip().strip("'\"") for v in inner.split(",") if v.strip()] if inner else []
+    return value.strip("'\"")
+
+
+def _constraint_map(lines, start, block_indent):
+    """Parse constraint lines indented deeper than block_indent.
+
+    Returns (constraints, next_index). 'key: value' sets a scalar, 'key:'
+    followed by '- item' lines builds a list.
+    """
+    constraints = {}
+    last_key = None
+    i = start
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip())
+        if not stripped or stripped.startswith("#"):
+            i += 1
+            continue
+        if indent <= block_indent:
+            break
+        if stripped.startswith("- "):
+            if last_key is not None:
+                constraints.setdefault(last_key, [])
+                if not isinstance(constraints[last_key], list):
+                    constraints[last_key] = [constraints[last_key]]
+                constraints[last_key].append(_scalar(stripped[2:]))
+            i += 1
+            continue
+        if ":" in stripped:
+            key, _, val = stripped.partition(":")
+            key = key.strip()
+            val = val.strip()
+            last_key = key
+            constraints[key] = _scalar(val) if val else []
+        i += 1
+    return constraints, i
+
+
+def parse_suite(path: Path):
+    """Minimal parser for the suite subset used in this repository.
+
+    Returns (specs, includes, excludes); each spec has 'queries' and 'from'.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    specs, includes, excludes = [], [], []
+    i = 0
+    current_spec = None
+    while i < len(lines):
+        raw = lines[i]
+        stripped = raw.strip()
+        indent = len(raw) - len(raw.lstrip())
+        if not stripped or stripped.startswith("#"):
+            i += 1
+            continue
+        if stripped.startswith("- queries:"):
+            current_spec = {"queries": _scalar(stripped.split(":", 1)[1]), "from": None}
+            specs.append(current_spec)
+            i += 1
+            continue
+        if stripped.startswith("from:") and current_spec is not None:
+            current_spec["from"] = _scalar(stripped.split(":", 1)[1])
+            i += 1
+            continue
+        if stripped == "- include:":
+            constraints, i = _constraint_map(lines, i + 1, indent)
+            includes.append(constraints)
+            continue
+        if stripped == "- exclude:":
+            constraints, i = _constraint_map(lines, i + 1, indent)
+            excludes.append(constraints)
+            continue
+        i += 1
+    return specs, includes, excludes
+
+
+def _match_value(actual, expected):
+    if isinstance(expected, list):
+        return any(_match_value(actual, e) for e in expected)
+    if actual is None:
+        return False
+    actual = str(actual)
+    if expected == "":
+        return True
+    return re.fullmatch(expected, actual) is not None or expected == actual
+
+
+def _constraint_matches(meta, key, expected):
+    if key == "tags contain":
+        tags = set(meta.get("tags", "").split())
+        values = expected if isinstance(expected, list) else [expected]
+        return any(v in tags for v in values)
+    if key == "tags contain all":
+        tags = set(meta.get("tags", "").split())
+        values = expected if isinstance(expected, list) else [expected]
+        return all(v in tags for v in values)
+    if key == "query path":
+        values = expected if isinstance(expected, list) else [expected]
+        qpath = meta.get("query", "")
+        return any(re.search(v, qpath) for v in values)
+    return _match_value(meta.get(key), expected)
+
+
+def _constraints_pass(meta, constraints):
+    return all(_constraint_matches(meta, k, v) for k, v in constraints.items())
+
+
+def evaluate_suite(suite: Path, rows, root: Path):
+    """Evaluate a suite's selectors against collected query metadata."""
+    specs, includes, excludes = parse_suite(suite)
+    pack_root = suite.parents[1]  # */src
+    pack_names = {}
+    for qlpack in root.glob("*/src/qlpack.yml"):
+        for line in qlpack.read_text().splitlines():
+            if line.startswith("name:"):
+                pack_names[line.split(":", 1)[1].strip()] = qlpack.parent
+                break
+    selected = set()
+    for spec in specs:
+        base = pack_names.get(spec["from"], pack_root)
+        query_dir = (base / spec["queries"]).resolve()
+        for row in rows:
+            qpath = (root / row["query"]).resolve()
+            try:
+                qpath.relative_to(query_dir)
+            except ValueError:
+                continue
+            if includes and not any(_constraints_pass(row, c) for c in includes):
+                continue
+            if any(_constraints_pass(row, c) for c in excludes):
+                continue
+            selected.add(row["query"])
+    return selected
+
+
 def suite_memberships(rows, root: Path) -> dict[str, list[str]]:
     memberships = {r["query"]: [] for r in rows}
-    for suite in sorted((root / "go/src/codeql-suites").glob("*.qls")):
-        if suite.name.startswith("khulnasoft-go"):
-            for r in rows:
-                if r["language"] == "go" and "experimental" not in suite.name:
-                    memberships[r["query"]].append(suite.name)
-    for suite in sorted((root / "java/src/codeql-suites").glob("*.qls")):
-        if suite.name.startswith("khulnasoft-java"):
-            for r in rows:
-                if r["language"] == "java" and "experimental" not in suite.name:
-                    memberships[r["query"]].append(suite.name)
+    for suite in suite_files(root):
+        resolved = resolve_suite_with_codeql(suite, root)
+        if resolved is None:
+            resolved = evaluate_suite(suite, rows, root)
+        for query in resolved:
+            if query in memberships:
+                memberships[query].append(suite.name)
+    for query in memberships:
+        memberships[query].sort()
     return memberships
 
 

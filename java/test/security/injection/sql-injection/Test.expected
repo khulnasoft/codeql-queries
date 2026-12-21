@@ -1,2 +1,5 @@
-| test.java:12:51:12:53 | sql | SQL injection test path. |
-| test.java:17:33:17:79 | ... + ... | SQL injection test path. |
+| test.java:13:51:13:53 | sql | SQL injection test path. |
+| test.java:18:33:18:79 | ... + ... | SQL injection test path. |
+| test.java:50:46:50:92 | ... + ... | SQL injection test path. |
+| test.java:55:37:55:85 | ... + ... | SQL injection test path. |
+| test.java:60:35:60:86 | ... + ... | SQL injection test path. |

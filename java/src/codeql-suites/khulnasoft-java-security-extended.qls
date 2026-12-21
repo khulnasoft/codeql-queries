@@ -1,3 +1,7 @@
-- description: Extended KhulnaSoft Java security checks
+- description: Extended Java security queries from KhulnaSoft (stable, all precision levels)
 - queries: .
   from: khulnasoft/java-queries
+- include:
+    tags contain: security
+- exclude:
+    tags contain: experimental

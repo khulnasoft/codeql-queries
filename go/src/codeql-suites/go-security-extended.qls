@@ -1,2 +1,6 @@
-- description: Security-extended queries for Go
+- description: Extended security queries for Go (all precision levels)
 - queries: .
+- include:
+    tags contain: security
+- exclude:
+    tags contain: experimental

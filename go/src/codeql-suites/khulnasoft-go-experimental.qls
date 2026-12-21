@@ -1,3 +1,5 @@
 - description: Experimental KhulnaSoft Go queries
 - queries: .
   from: khulnasoft/go-queries
+- include:
+    tags contain: experimental

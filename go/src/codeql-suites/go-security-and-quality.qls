@@ -1,2 +1,4 @@
-- description: Security-and-quality queries for Go
+- description: Security and quality queries for Go (all stable)
 - queries: .
+- exclude:
+    tags contain: experimental

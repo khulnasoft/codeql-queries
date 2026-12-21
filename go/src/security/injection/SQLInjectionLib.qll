@@ -6,18 +6,13 @@ import go
 private import semmle.go.security.Sanitizers
 
 module KhulnaSoftSQLInjection {
+  // Threat-model choice: environment variables are treated as untrusted.
+  // This matches deployments where configuration or secrets are injected via
+  // the environment and may be influenced by less-trusted actors. Remove this
+  // source if your threat model considers the environment fully trusted.
   private class EnvironmentSource extends DataFlow::CallNode {
     EnvironmentSource() {
       this.getTarget().hasQualifiedName("os", "Getenv")
-    }
-  }
-
-  private class RequestQuerySource extends RemoteFlowSource::Range,
-    DataFlow::MethodCallNode
-  {
-    RequestQuerySource() {
-      this.getTarget().hasQualifiedName("net/url", "Values", "Get") or
-      this.getTarget().hasQualifiedName("net/http", "Request", "FormValue")
     }
   }
 

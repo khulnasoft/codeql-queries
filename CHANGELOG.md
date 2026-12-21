@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Changed
+
+- Query suites now use metadata-based `include`/`exclude` filtering so that
+  security, extended-security, quality, all, and experimental suites select
+  disjoint, correctly-scoped query sets. Upstream-style suite names
+  (`go-code-scanning`, `go-security-and-quality`, `go-lgtm`, etc.) received
+  the same treatment.
+- The query catalog generator now resolves suite membership through
+  `codeql resolve queries` (with a metadata-evaluator fallback) instead of
+  guessing membership from suite filenames.
+- Metadata and suite validators now enforce query kind/severity/precision
+  values, security-query requirements (security-severity range, CWE tag,
+  precision), documentation presence with a remediation section, suite
+  selector sanity, and `codeql resolve queries` success when the CLI is
+  available.
+- CI now verifies committed dependency locks with `codeql pack ci` instead of
+  `codeql pack install`.
+- The release workflow now supplies `GITHUB_TOKEN` to `codeql pack publish`,
+  runs the full validation pipeline before publishing, and verifies the pack
+  version matches the release tag.
+
 ### Added
 
 - Added independent Go SQL injection detection at
@@ -9,6 +30,11 @@
 - Added independent Java SQL injection detection at
   `khulnasoft/java/sql-injection`.
 - Added Go and Java SQL injection documentation and dedicated test fixtures.
+- The Go SQL injection query treats `os.Getenv` as a threat-model source;
+  this is documented in the query help and covered by a regression fixture.
+- Java regression fixtures now cover additional JDBC execution variants,
+  `PreparedStatement` construction with concatenated SQL, and a JPA
+  `EntityManager.createQuery` case.
 
 ### Implementation audit
 

@@ -1,0 +1,6 @@
+- description: Developer-happiness queries for Java (non-security)
+- queries: .
+- exclude:
+    tags contain: security
+- exclude:
+    tags contain: experimental

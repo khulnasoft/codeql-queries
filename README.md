@@ -13,6 +13,32 @@ Independent CodeQL query packs for Go and Java.
 - `scripts`: dependency, validation, test, and catalog tooling.
 - `docs`: engineering and contribution documentation.
 
+## Using the published packs
+
+Once a release is published, install a pack and analyze a database with one
+of its suites:
+
+```bash
+codeql pack download khulnasoft/go-queries@0.1.0
+codeql database analyze ./codeql-db \
+  'khulnasoft/go-queries@0.1.0:codeql-suites/khulnasoft-go-security.qls' \
+  --format=sarif-latest --output=results.sarif
+```
+
+```bash
+codeql pack download khulnasoft/java-queries@0.1.0
+codeql database analyze ./codeql-db \
+  'khulnasoft/java-queries@0.1.0:codeql-suites/khulnasoft-java-security.qls' \
+  --format=sarif-latest --output=results.sarif
+```
+
+Available suites per pack: `-security`, `-security-extended`,
+`-security-experimental`, `-quality`, `-quality-extended`, `-all`, and
+`-experimental`, plus upstream-style aliases (`go-code-scanning`,
+`go-security-and-quality`, `go-lgtm`, ...). See
+[docs/publishing.md](docs/publishing.md) for details and
+[docs/compatibility.md](docs/compatibility.md) for supported CLI versions.
+
 ## Local validation
 
 Install the CodeQL CLI and make it available on `PATH`, then run:

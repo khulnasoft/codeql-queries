@@ -1,3 +1,10 @@
-- description: Recommended KhulnaSoft Go security checks
+- description: Recommended Go security queries from KhulnaSoft (stable, high or very-high precision)
 - queries: .
   from: khulnasoft/go-queries
+- include:
+    tags contain: security
+    precision:
+      - high
+      - very-high
+- exclude:
+    tags contain: experimental

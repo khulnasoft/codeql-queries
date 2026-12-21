@@ -1,3 +1,10 @@
-- description: Recommended KhulnaSoft Java security checks
+- description: Recommended Java security queries from KhulnaSoft (stable, high or very-high precision)
 - queries: .
   from: khulnasoft/java-queries
+- include:
+    tags contain: security
+    precision:
+      - high
+      - very-high
+- exclude:
+    tags contain: experimental

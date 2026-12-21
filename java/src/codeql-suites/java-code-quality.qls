@@ -1,2 +1,6 @@
-- description: Code-quality queries for Java
+- description: Code-quality queries for Java (non-security)
 - queries: .
+- exclude:
+    tags contain: security
+- exclude:
+    tags contain: experimental

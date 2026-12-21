@@ -1,2 +1,6 @@
-- description: Developer-happiness queries for Go
+- description: Developer-happiness queries for Go (non-security)
 - queries: .
+- exclude:
+    tags contain: security
+- exclude:
+    tags contain: experimental

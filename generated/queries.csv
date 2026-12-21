@@ -1,0 +1,3 @@
+query,pack,language,id,name,description,severity,problem.severity,tags,kind,precision
+go/src/security/injection/SQLInjection.ql,src,go,khulnasoft/go/sql-injection,Go SQL query built from untrusted input,A dynamically constructed SQL query receives tainted Go input,,error,security external/cwe/cwe-089,path-problem,high
+java/src/security/injection/SQLInjection.ql,src,java,khulnasoft/java/sql-injection,Java SQL or persistence query built from untrusted input,A dynamically constructed JDBC or persistence query receives,,error,security external/cwe/cwe-089 external/cwe/cwe-564,path-problem,high

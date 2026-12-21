@@ -1,2 +1,4 @@
-- description: LGTM queries for Java
+- description: LGTM queries for Java (all stable)
 - queries: .
+- exclude:
+    tags contain: experimental

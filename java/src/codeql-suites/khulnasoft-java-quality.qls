@@ -1,3 +1,7 @@
-- description: KhulnaSoft Java quality checks
+- description: Stable Java quality queries from KhulnaSoft (non-security)
 - queries: .
   from: khulnasoft/java-queries
+- exclude:
+    tags contain: security
+- exclude:
+    tags contain: experimental

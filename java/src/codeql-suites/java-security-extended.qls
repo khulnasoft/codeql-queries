@@ -1,2 +1,6 @@
-- description: Security-extended queries for Java
+- description: Extended security queries for Java (all precision levels)
 - queries: .
+- include:
+    tags contain: security
+- exclude:
+    tags contain: experimental

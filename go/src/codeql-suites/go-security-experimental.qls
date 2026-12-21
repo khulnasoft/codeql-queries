@@ -1,2 +1,6 @@
-- description: Security-experimental queries for Go
+- description: Experimental security queries for Go
 - queries: .
+- include:
+    tags contain all:
+      - security
+      - experimental

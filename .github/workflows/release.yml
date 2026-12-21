@@ -8,29 +8,76 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   publish-go:
     if: startsWith(github.ref_name, 'go-v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:
           languages: go
-      - run: |
-          codeql pack publish --dry-run -- go/src
-          codeql pack publish -- go/src
+      - name: Validate repository metadata and suites
+        run: ./scripts/validate.sh
+      - name: Verify locked dependencies
+        run: |
+          codeql pack ci go/src
+          codeql pack ci go/test
+      - name: Compile production queries
+        run: codeql query compile go/src
+      - name: Run regression tests
+        run: codeql test run --additional-packs=go go/test
+      - name: Verify pack version matches tag
+        run: |
+          tag_version="${GITHUB_REF_NAME#go-v}"
+          pack_version="$(grep -E '^version:' go/src/qlpack.yml | awk '{print $2}')"
+          test "$tag_version" = "$pack_version" || {
+            echo "Tag version $tag_version does not match pack version $pack_version"
+            exit 1
+          }
+      - name: Dry-run publish
+        run: codeql pack publish --dry-run -- go/src
+      - name: Publish pack
+        run: codeql pack publish -- go/src
 
   publish-java:
     if: startsWith(github.ref_name, 'java-v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:
           languages: java
-      - run: |
-          codeql pack publish --dry-run -- java/src
-          codeql pack publish -- java/src
+      - name: Validate repository metadata and suites
+        run: ./scripts/validate.sh
+      - name: Verify locked dependencies
+        run: |
+          codeql pack ci java/src
+          codeql pack ci java/test
+      - name: Compile production queries
+        run: codeql query compile java/src
+      - name: Run regression tests
+        run: codeql test run --additional-packs=java java/test
+      - name: Verify pack version matches tag
+        run: |
+          tag_version="${GITHUB_REF_NAME#java-v}"
+          pack_version="$(grep -E '^version:' java/src/qlpack.yml | awk '{print $2}')"
+          test "$tag_version" = "$pack_version" || {
+            echo "Tag version $tag_version does not match pack version $pack_version"
+            exit 1
+          }
+      - name: Dry-run publish
+        run: codeql pack publish --dry-run -- java/src
+      - name: Publish pack
+        run: codeql pack publish -- java/src

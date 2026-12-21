@@ -1,2 +1,4 @@
-- description: LGTM queries for Go
+- description: LGTM queries for Go (all stable)
 - queries: .
+- exclude:
+    tags contain: experimental

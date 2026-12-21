@@ -1,2 +1,4 @@
-- description: Code-quality-extended queries for Go
+- description: Extended code-quality queries for Go (non-security, incl. experimental)
 - queries: .
+- exclude:
+    tags contain: security

@@ -1,2 +1,9 @@
-- description: Standard Code Scanning queries for Java
+- description: Code scanning queries for Java (high or very-high precision security)
 - queries: .
+- include:
+    tags contain: security
+    precision:
+      - high
+      - very-high
+- exclude:
+    tags contain: experimental

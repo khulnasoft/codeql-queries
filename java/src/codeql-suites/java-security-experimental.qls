@@ -1,2 +1,6 @@
-- description: Security-experimental queries for Java
+- description: Experimental security queries for Java
 - queries: .
+- include:
+    tags contain all:
+      - security
+      - experimental
